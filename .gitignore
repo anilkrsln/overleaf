@@ -1,5 +1,7 @@
 node_modules/
 projects/
 public/bundle.js
+public/bundle.css
 public/pdf.worker.js
+public/assets/
 .build/

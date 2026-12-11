@@ -1,0 +1,34 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\title{Makale Başlığı}
+\author{Yazar Adı}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Özet metni buraya yazılır.
+\end{abstract}
+
+\section{Giriş}
+Merhaba dünya! Bir kaynağa atıf: \cite{ornek}.
+
+\section{Yöntem}
+\begin{equation}
+  \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
+\end{equation}
+
+\section{Sonuç}
+Sonuçlar burada.
+
+\begin{thebibliography}{9}
+\bibitem{ornek} Yazar, \emph{Kitap Adı}, Yayınevi, 2024.
+\end{thebibliography}
+\end{document}

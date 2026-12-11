@@ -1,73 +1,29 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>LaTeX Editör</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; font: 14px system-ui, sans-serif; background: #1e2127; color: #d7dae0; }
-  #app { display: grid; grid-template-rows: 44px 1fr; height: 100%; }
-  header { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #282c34; border-bottom: 1px solid #111; }
-  header .title { font-weight: 600; margin-right: 8px; }
-  button, select, input { background: #3a3f4b; color: inherit; border: 1px solid #4b5263; border-radius: 4px; padding: 5px 10px; font: inherit; }
-  button { cursor: pointer; }
-  button:hover { background: #4b5263; }
-  button.primary { background: #2e9d4f; border-color: #2e9d4f; color: #fff; font-weight: 600; }
-  button.primary:hover { background: #38b85d; }
-  .spacer { flex: 1; }
-  main { display: grid; grid-template-columns: 220px 1fr 1fr; min-height: 0; }
-  #side { background: #21252b; border-right: 1px solid #111; display: flex; flex-direction: column; min-height: 0; }
-  #side .bar { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid #111; }
-  #side .bar button { padding: 3px 8px; }
-  #tree { flex: 1; overflow: auto; padding: 4px 0; }
-  .node { padding: 3px 8px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
-  .node:hover { background: #2c313a; }
-  .node.active { background: #3a4052; }
-  .node .x { margin-left: auto; visibility: hidden; opacity: .7; }
-  .node:hover .x { visibility: visible; }
-  #editorWrap { min-width: 0; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #111; }
-  #editor { flex: 1; min-height: 0; overflow: hidden; }
-  #editor .cm-editor { height: 100%; font-size: 14px; }
-  #editor .cm-scroller { overflow: auto; font-family: 'JetBrains Mono', 'Fira Code', monospace; }
-  #msg { padding: 20px; color: #888; }
-  #right { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #525659; }
-  #pdfBar { display: flex; gap: 4px; padding: 4px 8px; background: #21252b; border-bottom: 1px solid #111; }
-  #pdf { flex: 1; overflow: auto; min-height: 0; padding: 10px; text-align: center; }
-  #pdf canvas { display: block; margin: 0 auto 10px; background: #fff; box-shadow: 0 2px 8px #0008; }
-  #logWrap { max-height: 40%; display: flex; flex-direction: column; background: #21252b; border-top: 1px solid #111; }
-  #logTabs { display: flex; gap: 4px; padding: 4px 8px; align-items: center; }
-  #logTabs .tab { padding: 2px 8px; border-radius: 3px; cursor: pointer; }
-  #logTabs .tab.on { background: #3a4052; }
-  #log { overflow: auto; padding: 6px 10px; font: 12px monospace; white-space: pre-wrap; min-height: 40px; }
-  .issue { padding: 3px 0; cursor: pointer; }
-  .issue.error { color: #ef6b73; }
-  .issue.warning { color: #e5c07b; }
-  .issue:hover { background: #2c313a; }
-  #status { color: #98c379; font-size: 12px; }
-  #status.err { color: #ef6b73; }
-</style>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bundle.css">
 </head>
 <body>
 <div id="app">
   <header>
     <span class="title">📝 LaTeX Editör</span>
     <select id="projects" title="Proje"></select>
-    <button id="newProject">+ Yeni proje</button>
-    <button id="delProject" title="Projeyi sil">🗑</button>
+    <button id="newProject">＋ Yeni</button>
+    <span class="menuWrap"><button id="projMenuBtn">Proje ▾</button><div class="menu" id="projMenu" hidden></div></span>
     <span class="spacer"></span>
     <span id="status"></span>
-    <select id="engine" title="Derleyici">
-      <option value="pdflatex">pdfLaTeX</option>
-      <option value="xelatex">XeLaTeX</option>
-      <option value="lualatex">LuaLaTeX</option>
-    </select>
-    <input id="mainFile" value="main.tex" size="12" title="Ana dosya">
-    <button id="compile" class="primary">▶ Derle (Ctrl+Enter)</button>
-    <button id="dlPdf">PDF indir</button>
-    <button id="dlZip">ZIP indir</button>
+    <button id="compile" class="primary" title="Ctrl+Enter">▶ Derle</button>
+    <button id="stop" class="danger" hidden>■ Durdur</button>
+    <span class="menuWrap"><button id="dlMenuBtn">İndir ▾</button><div class="menu right" id="dlMenu" hidden></div></span>
+    <button id="layoutBtn" title="Düzen: editör / yan yana / PDF">◫</button>
+    <button id="searchBtn" title="Projede ara (Ctrl+Shift+F)">🔍</button>
+    <button id="settingsBtn" title="Ayarlar">⚙</button>
   </header>
-  <main>
+  <main id="main" data-layout="split">
     <aside id="side">
       <div class="bar">
         <button id="newFile" title="Yeni dosya">+ Dosya</button>
@@ -76,18 +32,77 @@
         <input type="file" id="fileInput" multiple hidden>
       </div>
       <div id="tree"></div>
+      <div id="outlineHead">▾ Anahat</div>
+      <div id="outline"></div>
     </aside>
-    <section id="editorWrap"><div id="editor"></div></section>
+    <div class="splitter" id="split1"></div>
+    <section id="editorWrap">
+      <div id="toolbar">
+        <button data-cmd="bold" title="Kalın (Ctrl+B)"><b>B</b></button>
+        <button data-cmd="italic" title="İtalik (Ctrl+I)"><i>I</i></button>
+        <button data-cmd="underline" title="Altı çizili"><u>U</u></button>
+        <select id="heading" title="Başlık"><option value="">Başlık…</option><option value="section">Bölüm</option><option value="subsection">Alt bölüm</option><option value="subsubsection">Alt alt bölüm</option><option value="paragraph">Paragraf</option></select>
+        <span class="sep"></span>
+        <button data-cmd="itemize" title="Madde işaretli liste">• Liste</button>
+        <button data-cmd="enumerate" title="Numaralı liste">1. Liste</button>
+        <span class="sep"></span>
+        <button data-cmd="math" title="Satır içi matematik">$x$</button>
+        <button data-cmd="displaymath" title="Denklem">∑ Denklem</button>
+        <button data-cmd="symbols" title="Sembol paleti">Ω</button>
+        <span class="sep"></span>
+        <button data-cmd="ref" title="Referans">\ref</button>
+        <button data-cmd="cite" title="Kaynak">\cite</button>
+        <button data-cmd="footnote" title="Dipnot">Dipnot</button>
+        <span class="sep"></span>
+        <span class="menuWrap"><button id="insertBtn">Ekle ▾</button><div class="menu" id="insertMenu" hidden></div></span>
+        <button id="syncBtn" title="Konumu PDF'de göster (Ctrl+Alt+J)">⇆ PDF'de göster</button>
+        <button id="visualBtn" title="Görsel mod: biçimleri, formülleri ve görselleri satır içinde göster">👁 Görsel</button>
+      </div>
+      <div id="editorBox"><div id="editor"></div><div id="preview" hidden></div></div>
+      <div id="statusbar"><span id="pos">Sat 1, Süt 1</span><span id="words"></span><span class="spacer"></span><span id="spellInfo"></span></div>
+    </section>
+    <div class="splitter" id="split2"></div>
     <section id="right">
-      <div id="pdfBar"><button id="zoomOut">−</button><button id="zoomIn">+</button></div>
-      <div id="pdf"></div>
+      <div id="pdfBar">
+        <button id="zoomOut" title="Uzaklaştır">−</button><button id="zoomIn" title="Yakınlaştır">+</button>
+        <select id="fitSel" title="Yakınlaştırma"><option value="page-width">Genişliğe sığdır</option><option value="page-fit">Sayfaya sığdır</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+        <button id="pgPrev" title="Önceki sayfa">▲</button><button id="pgNext" title="Sonraki sayfa">▼</button>
+        <input id="pgNum" type="number" min="1" style="width:54px"><span class="pg" id="pgTotal">/ –</span>
+        <input id="findInput" placeholder="PDF'te ara"><button id="findPrev" title="Önceki">◀</button><button id="findNext" title="Sonraki">▶</button>
+        <span class="spacer"></span>
+        <button id="pdfFull" title="Tam ekran">⛶</button><button id="pdfTab" title="Yeni sekmede aç">↗</button>
+      </div>
+      <div id="pdfWrap"><div id="pdf"><div class="pdfViewer"></div></div></div>
       <div id="logWrap">
-        <div id="logTabs"><span class="tab on" data-t="issues">Sorunlar</span><span class="tab" data-t="raw">Ham log</span></div>
+        <div id="logTabs"><span class="tab on" data-t="issues">Sorunlar</span><span class="tab" data-t="typeset">Dizgi</span><span class="tab" data-t="raw">Ham log</span><span class="tab" data-t="files">Dosyalar</span></div>
         <div id="log"></div>
       </div>
     </section>
   </main>
 </div>
+<dialog id="settingsDlg">
+  <form method="dialog">
+    <h3>Ayarlar</h3>
+    <fieldset><legend>Bu proje</legend>
+      <label>Ana dosya <input id="setMain" placeholder="main.tex"></label>
+      <label>Derleyici <select id="setEngine"><option value="pdflatex">pdfLaTeX</option><option value="xelatex">XeLaTeX</option><option value="lualatex">LuaLaTeX</option></select></label>
+      <label>Zaman aşımı (sn) <input id="setTimeout" type="number" min="10" max="900"></label>
+      <label>Yazım denetimi <select id="setSpell"><option value="off">Kapalı</option><option value="tr">Türkçe</option><option value="en">İngilizce</option></select></label>
+      <label class="chk"><input id="setHalt" type="checkbox"> İlk hatada dur</label>
+      <label class="chk"><input id="setDraft" type="checkbox"> Taslak mod (görselleri çizme, daha hızlı)</label>
+      <label class="chk"><input id="setSandbox" type="checkbox"> Güvenli mod (bwrap: ağsız, yalnızca proje klasörüne yazar)</label>
+      <button type="button" id="cleanBtn">Derleme dosyalarını temizle</button>
+    </fieldset>
+    <fieldset><legend>Editör (tüm projeler)</legend>
+      <label>Tema <select id="setTheme"><option value="dark">Koyu</option><option value="light">Açık</option></select></label>
+      <label>Tuş takımı <select id="setKeymap"><option value="default">Varsayılan</option><option value="vim">Vim</option><option value="emacs">Emacs</option></select></label>
+      <label>Yazı boyutu (px) <input id="setFont" type="number" min="10" max="28"></label>
+      <label class="chk"><input id="setAuto" type="checkbox"> Yazmayı bırakınca otomatik derle</label>
+      <label class="chk"><input id="setLint" type="checkbox"> Yazarken chktex ile kod denetimi</label>
+    </fieldset>
+    <div class="row"><button value="cancel">İptal</button><button id="saveSettings" value="ok" class="primary">Kaydet</button></div>
+  </form>
+</dialog>
 <script type="module" src="bundle.js"></script>
 </body>
 </html>
