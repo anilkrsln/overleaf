@@ -11,7 +11,7 @@ Overleaf benzeri, kendi bilgisayarında çalışan çevrimiçi LaTeX editörü.
 
 ## Kurulum (Arch / CachyOS)
 ```bash
-sudo pacman -S texlive-meta texlive-langother biber
+sudo pacman -S texlive-meta texlive-langeuropean biber
 npm install
 npm start
 ```

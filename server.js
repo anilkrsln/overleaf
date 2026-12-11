@@ -168,7 +168,7 @@ app.post('/api/projects/:p/compile', wrap(async (req, res) => {
       env: { ...process.env, max_print_line: '10000', error_line: '254', half_error_line: '238' } },
       (err, stdout, stderr) => resolve({ err, log: stdout + stderr }))));
   {
-    if (err && err.code === 'ENOENT') return res.json({ ok: false, log: 'latexmk bulunamadı. LaTeX kurulu değil: sudo pacman -S texlive-meta texlive-langother biber', issues: [] });
+    if (err && err.code === 'ENOENT') return res.json({ ok: false, log: 'latexmk bulunamadı. LaTeX kurulu değil: sudo pacman -S texlive-meta texlive-langeuropean biber', issues: [] });
     if (err && err.killed) return res.json({ ok: false, log: log + '\n\nZaman aşımı: derleme 120 sn içinde bitmedi.', issues: [{ type: 'error', message: 'Derleme zaman aşımına uğradı (120 sn)' }] });
     // Başarısız derlemede latexmk durumunu sil: kaynak değişmese de sonraki derleme logu yeniden üretsin
     if (err) await fs.rm(path.join(dir, BUILD, path.basename(main).replace(/\.tex$/i, '') + '.fdb_latexmk'), { force: true });
