@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>LaTeX Editör</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font: 14px system-ui, sans-serif; background: #1e2127; color: #d7dae0; }
+  #app { display: grid; grid-template-rows: 44px 1fr; height: 100%; }
+  header { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #282c34; border-bottom: 1px solid #111; }
+  header .title { font-weight: 600; margin-right: 8px; }
+  button, select, input { background: #3a3f4b; color: inherit; border: 1px solid #4b5263; border-radius: 4px; padding: 5px 10px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { background: #4b5263; }
+  button.primary { background: #2e9d4f; border-color: #2e9d4f; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #38b85d; }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: 220px 1fr 1fr; min-height: 0; }
+  #side { background: #21252b; border-right: 1px solid #111; display: flex; flex-direction: column; min-height: 0; }
+  #side .bar { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid #111; }
+  #side .bar button { padding: 3px 8px; }
+  #tree { flex: 1; overflow: auto; padding: 4px 0; }
+  .node { padding: 3px 8px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  .node:hover { background: #2c313a; }
+  .node.active { background: #3a4052; }
+  .node .x { margin-left: auto; visibility: hidden; opacity: .7; }
+  .node:hover .x { visibility: visible; }
+  #editorWrap { min-width: 0; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #111; }
+  #editor { flex: 1; min-height: 0; overflow: hidden; }
+  #editor .cm-editor { height: 100%; font-size: 14px; }
+  #editor .cm-scroller { overflow: auto; font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+  #msg { padding: 20px; color: #888; }
+  #right { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #525659; }
+  #pdfBar { display: flex; gap: 4px; padding: 4px 8px; background: #21252b; border-bottom: 1px solid #111; }
+  #pdf { flex: 1; overflow: auto; min-height: 0; padding: 10px; text-align: center; }
+  #pdf canvas { display: block; margin: 0 auto 10px; background: #fff; box-shadow: 0 2px 8px #0008; }
+  #logWrap { max-height: 40%; display: flex; flex-direction: column; background: #21252b; border-top: 1px solid #111; }
+  #logTabs { display: flex; gap: 4px; padding: 4px 8px; align-items: center; }
+  #logTabs .tab { padding: 2px 8px; border-radius: 3px; cursor: pointer; }
+  #logTabs .tab.on { background: #3a4052; }
+  #log { overflow: auto; padding: 6px 10px; font: 12px monospace; white-space: pre-wrap; min-height: 40px; }
+  .issue { padding: 3px 0; cursor: pointer; }
+  .issue.error { color: #ef6b73; }
+  .issue.warning { color: #e5c07b; }
+  .issue:hover { background: #2c313a; }
+  #status { color: #98c379; font-size: 12px; }
+  #status.err { color: #ef6b73; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="title">📝 LaTeX Editör</span>
+    <select id="projects" title="Proje"></select>
+    <button id="newProject">+ Yeni proje</button>
+    <button id="delProject" title="Projeyi sil">🗑</button>
+    <span class="spacer"></span>
+    <span id="status"></span>
+    <select id="engine" title="Derleyici">
+      <option value="pdflatex">pdfLaTeX</option>
+      <option value="xelatex">XeLaTeX</option>
+      <option value="lualatex">LuaLaTeX</option>
+    </select>
+    <input id="mainFile" value="main.tex" size="12" title="Ana dosya">
+    <button id="compile" class="primary">▶ Derle (Ctrl+Enter)</button>
+    <button id="dlPdf">PDF indir</button>
+    <button id="dlZip">ZIP indir</button>
+  </header>
+  <main>
+    <aside id="side">
+      <div class="bar">
+        <button id="newFile" title="Yeni dosya">+ Dosya</button>
+        <button id="newDir" title="Yeni klasör">+ Klasör</button>
+        <button id="upload" title="Dosya yükle">⬆ Yükle</button>
+        <input type="file" id="fileInput" multiple hidden>
+      </div>
+      <div id="tree"></div>
+    </aside>
+    <section id="editorWrap"><div id="editor"></div></section>
+    <section id="right">
+      <div id="pdfBar"><button id="zoomOut">−</button><button id="zoomIn">+</button></div>
+      <div id="pdf"></div>
+      <div id="logWrap">
+        <div id="logTabs"><span class="tab on" data-t="issues">Sorunlar</span><span class="tab" data-t="raw">Ham log</span></div>
+        <div id="log"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module" src="bundle.js"></script>
+</body>
+</html>

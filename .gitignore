@@ -1,0 +1,5 @@
+node_modules/
+projects/
+public/bundle.js
+public/pdf.worker.js
+.build/
